@@ -1,0 +1,956 @@
+# MASTER PROMPT — SECOND CAMPUS
+## Transformasi Reelmark menjadi Marketplace Barang Bekas Kampus
+
+Sekarang, kembangkan proyek yang sudah ada tersebut menjadi **Second Campus**, yaitu platform marketplace barang bekas di lingkungan kampus.
+
+Jangan membuat proyek baru yang terpisah. Pelajari kode, struktur file, komponen, desain, dan fitur yang sudah tersedia, kemudian lakukan pengembangan secara bertahap tanpa menghilangkan kualitas visual yang sudah ada.
+
+Tujuan akhirnya adalah menghasilkan website marketplace yang memiliki desain profesional, responsif, terintegrasi dengan Supabase PostgreSQL, memiliki autentikasi dan pembatasan hak akses, serta mendukung transaksi dari awal hingga selesai.
+
+---
+
+# 1. IDENTITAS DAN KONSEP WEBSITE
+
+**Nama:** Second Campus
+
+**Tagline:** Give Your Stuff a Second Story.
+
+**Deskripsi:** Platform jual beli barang bekas yang memudahkan mahasiswa dan civitas akademika untuk menjual, membeli, dan menawar barang di lingkungan kampus.
+
+**Target pengguna:**
+- Mahasiswa yang ingin menjual barang yang sudah tidak digunakan.
+- Mahasiswa yang ingin membeli barang bekas dengan harga terjangkau.
+- Admin yang mengelola operasional marketplace dan layanan distribusi.
+
+**Kategori produk:**
+- Buku dan alat tulis.
+- Elektronik.
+- Fashion.
+- Perlengkapan kos.
+- Peralatan kuliah.
+- Hobi dan olahraga.
+- Lainnya.
+
+Gunakan bahasa Indonesia sebagai bahasa utama antarmuka, format harga Rupiah (Rp), format tanggal Indonesia, dan zona waktu Asia/Jakarta.
+
+# 2. DESAIN DAN IDENTITAS VISUAL
+
+Pertahankan kualitas desain Reelmark yang sudah ada, tetapi adaptasikan seluruh identitas visualnya untuk Second Campus.
+
+## A. Gaya desain
+
+Gunakan desain **modern glassmorphism** dengan karakter:
+- Minimalis, bersih, elegan, dan ramah mahasiswa.
+- Latar belakang cream atau off-white.
+- Aksen hijau forest dan mint.
+- Kartu semi-transparan dengan efek blur yang halus.
+- Border tipis, radius sudut yang konsisten, dan bayangan lembut.
+- Tipografi modern dengan hierarki yang jelas.
+- Animasi mikro yang halus dan tidak mengganggu interaksi.
+- Foto produk sebagai fokus utama.
+
+Palet warna awal:
+- Background: `#F5F8EF`
+- Primary forest green: `#08482D`
+- Mint accent: `#DAE7C7`
+- Surface: `#FFFFFF`
+- Primary text: `#101410`
+- Secondary text: `#5E5E61`
+- Border: `#DCE5D5`
+
+Gunakan warna tersebut secara konsisten, tetapi prioritaskan keterbacaan dan aksesibilitas.
+
+Jangan menyalin identitas Reelmark secara mentah. Hilangkan logo daun, copywriting video creator, kartu video promosi, serta elemen yang tidak relevan dengan jual beli barang bekas.
+
+Pertahankan inspirasi layout, spacing, animasi, kualitas tipografi, dan komposisi visualnya.
+
+## B. Navbar
+
+Buat navbar responsif dengan elemen berikut:
+
+1. Sisi Kiri (Navigasi Utama)
+Logo Second Campus (Satu klik balik ke Beranda).
+Beranda
+Jelajahi Barang (Di dalamnya sudah mencakup pencarian, filter kategori, dan urutan harga)
+Cara Kerja : menjelaskan 3 Metode Distribusi (COD, Point SC, Delivery) & Sistem Penawaran agar mahasiswa baru tidak bingung.
+
+2. Sisi Kanan (Sebelum Login / Guest)
+Tombol Masuk 
+Tombol Daftar 
+
+3. Sisi Kanan (Setelah Login / Logged In)
+- Tombol "+ Jual Barang" Taruh tombol ini di sebelah notifikasi.
+- Ikon Notifikasi (Lonceng dengan Badge Angka)
+Menampilkan badge merah jika ada:
+Penawaran baru dari pembeli (untuk Penjual).
+Tawaran diterima/ditolak (untuk Pembeli).
+Pembaruan status pengiriman/penyerahan barang.
+- Dropdown Profil & Role Switcher (Klik pada Foto Profil):
+Status Role saat ini (misal: Role: Pembeli / Role: Penjual).
+Tawaran Saya (My Bids - status penawaran yang sedang diajukan).
+Toko Saya (My Listings & Penawaran Masuk dari orang lain).
+Riwayat Transaksi (Tracking barang COD/Point/Delivery).
+Dashboard Admin (Khusus Akun Admin/Super Admin).
+Pengaturan Akun.
+Keluar (Log Out).
+
+## C. Landing page (beranda)
+
+Ubah hero Reelmark menjadi hero marketplace Second Campus.
+
+Headline utama:
+"Barang Bekas, Peluang Baru."
+
+Subheadline:
+"Temukan barang berkualitas dengan harga mahasiswa. Jual barang yang sudah tidak terpakai dan berikan kesempatan kedua untuk setiap barang."
+
+Sediakan dua CTA:
+1. Jelajahi Barang.
+2. Jual Barang.
+
+Jelajahi Barang dapat diakses tanpa login. Tombol Jual Barang akan mengarahkan pengguna yang belum login ke halaman autentikasi.
+
+Tambahkan elemen visual berupa kartu produk yang menarik, bukan kartu video creator.
+
+Tampilkan juga:
+- Search bar untuk mencari produk.
+- Kategori populer.
+- Produk terbaru.
+- Footer dengan informasi layanan dan kontak.
+
+## D. Halaman jelajahi barang
+
+Buat katalog produk yang dapat digunakan tanpa login.
+
+Fitur:
+- Grid produk responsif.
+- Pencarian berdasarkan nama dan deskripsi.
+- Filter kategori.
+- Filter rentang harga.
+- Pagination atau infinite scrolling yang efisien.
+- Empty state jika tidak ada produk.
+- Loading state dan error state.
+
+Setiap kartu produk menampilkan:
+- Foto utama.
+- Nama produk.
+- Harga.
+- Kondisi barang.
+- Kategori.
+- Tombol detail atau aksi yang relevan.
+
+Produk yang sudah terjual atau tidak aktif tidak boleh tampil sebagai produk yang tersedia untuk dibeli.
+
+## E. Halaman detail produk
+Klik Kartu Produk: Membuka  halaman detail produk. 
+Tampilkan:
+- Galeri foto.
+- Nama dan deskripsi lengkap.
+- Harga awal.
+- Kondisi barang.
+- Kategori.
+- Informasi seller.
+- Tanggal produk ditambahkan.
+- Status produk.
+- Pilihan metode penyerahan yang tersedia.
+- Tombol Beli Sekarang.
+- Tombol Ajukan Penawaran.
+- Produk terkait.
+
+Pengguna tanpa login boleh melihat seluruh informasi produk yang bersifat publik, tetapi ketika mencoba membeli atau menawar, arahkan ke halaman login.
+
+Jangan tampilkan alamat pribadi, nomor telepon, atau data sensitif seller secara publik tanpa alasan dan izin yang sesuai.
+
+# 3. TEKNOLOGI DAN ARSITEKTUR
+
+Gunakan Supabase sebagai backend utama.
+
+Komponen:
+- Frontend: pertahankan teknologi yang sudah digunakan proyek Reelmark selama masih sesuai. Jika proyek benar-benar menggunakan HTML, CSS, dan JavaScript vanilla, jangan melakukan migrasi framework tanpa kebutuhan yang jelas.
+- Database: Supabase PostgreSQL.
+- Authentication: Supabase Auth.
+- Penyimpanan foto: Supabase Storage.
+- Keamanan data: PostgreSQL Row Level Security (RLS).
+- Komunikasi data: Supabase client dan operasi database yang aman.
+- Hosting: kompatibel dengan platform deployment yang mendukung proyek.
+
+Sebelum mengubah kode, identifikasi terlebih dahulu teknologi dan struktur proyek yang sebenarnya. Jangan mengasumsikan bahwa seluruh kode menggunakan framework tertentu.
+
+**Aturan keamanan:**
+- Jangan pernah menaruh `service_role key` atau secret key di frontend.
+- Gunakan publishable/anon key sesuai konfigurasi Supabase yang berlaku.
+- Aktifkan RLS untuk semua tabel yang menyimpan data pengguna atau transaksi.
+- Jangan mengandalkan validasi frontend sebagai perlindungan utama.
+- Validasi harga, kepemilikan barang, status transaksi, dan perhitungan komisi di sisi server atau database.
+- Jangan menganggap perubahan status yang dikirim browser sebagai bukti pembayaran atau penyerahan barang yang sah.
+
+Jika kredensial Supabase belum tersedia, buat struktur kode, skema SQL, dan panduan konfigurasi yang diperlukan. Jangan mengklaim integrasi sudah berhasil sebelum koneksi nyata diuji.
+
+# 4. ROLE DAN HAK AKSES
+
+Implementasikan tiga role utama: Buyer, Seller, dan Admin.
+
+## A. Buyer
+
+Buyer adalah pengguna yang membeli barang.
+
+Hak akses:
+- Melihat katalog tanpa login.
+- Melihat detail produk publik.
+- Mendaftar dan login.
+- Mengelola profilnya sendiri.
+- Membeli produk yang tersedia.
+- Mengajukan penawaran harga.
+- Melihat status dan riwayat transaksi miliknya.
+- Memilih metode penyerahan barang.
+- Melihat rincian harga, komisi, dan biaya distribusi yang berlaku.
+- Mengonfirmasi penerimaan barang jika proses penyerahan telah dilakukan.
+- Melihat notifikasi penawaran dan transaksi.
+
+Buyer tidak boleh:
+- Mengubah produk milik pengguna lain.
+- Mengakses transaksi pengguna lain.
+- Mengubah nominal komisi.
+- Mengubah status transaksi secara langsung melalui manipulasi frontend.
+- Mengakses dashboard Admin.
+
+## B. Seller
+
+Seller adalah pengguna yang menjual barang.
+
+Hak akses:
+- Mengelola profil sendiri.
+- Menambahkan produk.
+- Mengunggah beberapa foto produk.
+- Mengedit produk miliknya sendiri.
+- Menghapus atau menonaktifkan produk miliknya sendiri sesuai ketentuan.
+- Melihat daftar produk yang dijual.
+- Melihat penawaran dari Buyer.
+- Menerima atau menolak penawaran.
+- Melihat pesanan yang berkaitan dengan produknya.
+- Melihat status transaksi.
+- Melihat estimasi pendapatan bersih dari setiap transaksi.
+- Melihat riwayat penjualan.
+- Memperbarui informasi penyerahan barang sesuai tahap transaksi.
+
+Seller tidak boleh:
+- Mengubah produk milik seller lain.
+- Mengubah komisi yang ditentukan platform.
+- Mengubah status pembayaran atau penyelesaian transaksi secara sepihak.
+- Melihat data pribadi Buyer yang tidak diperlukan untuk transaksi.
+- Mengakses dashboard Admin.
+
+Produk yang sudah memiliki transaksi aktif tidak boleh dihapus secara permanen apabila penghapusan akan merusak catatan transaksi. Gunakan status nonaktif atau soft delete.
+
+## C. Admin
+
+Admin adalah pengelola operasional Second Campus.
+
+Buat dashboard Admin terpisah yang hanya bisa diakses oleh akun dengan role Admin yang sah.
+
+Fitur:
+- Ringkasan aktivitas marketplace.
+- Manajemen pengguna.
+- Manajemen produk.
+- Manajemen transaksi.
+- Manajemen penawaran.
+- Manajemen distribusi.
+- Manajemen komisi.
+- Statistik pengunjung.
+- Statistik transaksi.
+- Laporan pendapatan platform.
+- Riwayat aktivitas administratif.
+- Pengaturan operasional.
+
+Admin dapat meninjau produk, menonaktifkan produk yang melanggar aturan, menangani masalah transaksi, memperbarui status penyerahan sesuai bukti operasional, serta mengelola aturan distribusi dan komisi.
+
+Role Admin tidak boleh diberikan melalui pilihan role saat pendaftaran publik. Tetapkan role administratif melalui proses provisioning yang aman di sisi server atau melalui pengaturan database oleh pemilik proyek.
+
+Jangan mengizinkan pengguna menjadi Admin hanya dengan mengubah kolom role melalui browser.
+
+# 5. AUTENTIKASI DAN REGISTRASI (SINGLE ACCOUNT CONTEXT)
+
+Gunakan Supabase Auth.
+
+Sediakan:
+- Registrasi (Sign Up)
+- Login (Sign In)
+- Logout
+- Validasi form & Pesan error/sukses
+- Persistensi sesi yang aman (LocalStorage / Supabase Session)
+
+**Konsep Role Akun Fleksibel:**
+1. **Registrasi Publik**: Seluruh mahasiswa mendaftar sebagai akun pengguna standar (`role = 'user'`).
+2. **Dual-Function (Buyer & Seller):** Pengguna TIDAK PERLU memilih role saat mendaftar.
+   - Semua akun otomatis dapat menjelajah, membeli, dan menawar barang (Fungsi Buyer).
+   - Ketika pengguna mengklik tombol "+ Jual Barang" di navbar dan berhasil mengunggah produk pertama, sistem secara otomatis mengaktifkan fitur dan dashboard Penjual (Fungsi Seller) pada akun yang sama.
+3. **Role Admin**: Role `admin` atau `super_admin` TIDAK BISA dipilih saat registrasi publik. Role ini hanya diset secara manual di tabel `profiles` Supabase oleh administrator database.
+
+Buat halaman modal/layar login dan registrasi yang konsisten dengan estetika Glassmorphism Soft Mint.
+
+# 6. MANAJEMEN PRODUK
+
+Buat formulir tambah dan edit produk.
+
+Kolom produk:
+- Nama produk.
+- Deskripsi.
+- Kategori.
+- Kondisi barang: Baru, Seperti Baru, Baik, atau Cukup.
+- Harga awal dalam Rupiah.
+- Foto produk.
+- Status produk.
+
+Ketentuan:
+- Harga harus berupa angka positif yang valid.
+- Produk wajib memiliki nama, kategori, deskripsi, harga, dan foto utama.
+- Validasi ukuran, tipe, dan jumlah file foto.
+- Gunakan Supabase Storage untuk menyimpan foto.
+- Simpan path atau URL foto yang sesuai di database.
+- Batasi upload berdasarkan kepemilikan dan autentikasi.
+- Jangan percaya pada harga yang dikirim browser tanpa validasi server.
+- Terapkan pagination dan optimasi gambar.
+
+Status produk minimal:
+- Draft.
+- Available.
+- Reserved.
+- Sold.
+- Inactive.
+
+Produk baru yang lolos validasi dapat langsung berstatus Available, kecuali konfigurasi moderasi Admin mengharuskan pemeriksaan terlebih dahulu.
+
+# 7. ALUR TRANSAKSI JUAL BELI
+
+Implementasikan alur transaksi yang konsisten dan dapat ditelusuri.
+
+## A. Pembelian langsung
+
+1. Buyer membuka katalog tanpa harus login.
+2. Buyer memilih produk.
+3. Buyer membuka detail produk.
+4. Buyer menekan Beli Sekarang.
+5. Jika belum login, arahkan ke login lalu kembalikan pengguna ke alur pembelian.
+6. Buyer memilih metode penyerahan.
+7. Sistem memeriksa kembali ketersediaan produk dan harga.
+8. Sistem membuat transaksi secara atomik.
+9. Produk berubah menjadi Reserved agar tidak dibeli oleh pengguna lain.
+10. Seller menerima notifikasi pesanan baru.
+11. Penyerahan barang dilakukan berdasarkan metode yang dipilih.
+12. Status transaksi diperbarui sesuai bukti dan tahapan penyerahan.
+13. Buyer mengonfirmasi penerimaan jika sesuai.
+14. Transaksi menjadi Completed setelah persyaratan penyelesaian terpenuhi.
+15. Sistem menyimpan rincian komisi, pendapatan seller, dan biaya distribusi.
+
+Gunakan transaksi database, row locking, conditional update, atau mekanisme atomik lain yang sesuai untuk menjamin satu produk hanya memiliki satu transaksi aktif yang valid.
+
+## B. Penawaran harga
+
+1. Buyer membuka detail produk.
+2. Buyer mengajukan penawaran harga.
+3. Sistem memvalidasi nominal penawaran.
+4. Seller menerima notifikasi.
+5. Seller dapat menerima atau menolak penawaran.
+6. Buyer dapat melihat status penawarannya.
+7. Jika diterima, harga kesepakatan menjadi harga transaksi yang disetujui.
+8. Harga dan komisi dihitung kembali berdasarkan aturan yang berlaku.
+9. Transaksi hanya dibuat atau diaktifkan melalui mekanisme yang aman.
+10. Produk direservasi ketika syarat transaksi terpenuhi.
+
+Status penawaran:
+- Pending.
+- Accepted.
+- Rejected.
+- Withdrawn.
+- Expired.
+
+Terapkan validasi bahwa penawaran harus lebih besar dari nol dan tidak melebihi harga awal produk.
+
+Untuk satu produk, cegah beberapa penawaran yang diterima menghasilkan penjualan aktif yang saling bertentangan.
+
+Jangan menganggap penawaran yang diterima sebagai bukti pembayaran atau penyelesaian transaksi.
+
+## C. Status transaksi
+
+Gunakan status yang jelas:
+- Pending Confirmation.
+- Confirmed.
+- Awaiting Seller Handover.
+- Ready for Pickup.
+- Out for Delivery.
+- Delivered.
+- Completed.
+- Cancelled.
+- Disputed.
+
+Tidak semua metode distribusi harus melewati seluruh status tersebut. Buat transisi status yang sesuai dengan metode penyerahan dan validasi setiap perubahan di sisi server.
+
+Setiap perubahan status penting harus tercatat dengan waktu, aktor, dan keterangan yang relevan.
+
+Sediakan halaman detail transaksi dengan timeline sehingga Buyer dan Seller dapat memahami tahap transaksi secara transparan.
+
+# 8. SISTEM KOMISI SECOND CAMPUS
+Gunakan aturan rentang harga bertingkat (Tiered Fixed Fee) sebagai konfigurasi awal:
+- **Harga < Rp 20.000** → Komisi Platform = **Rp 1.000**
+- **Harga Rp 20.000 s.d. Rp 100.000** → Komisi Platform = **Rp 2.000**
+- **Harga > Rp 100.000** → Komisi Platform = **Rp 5.000** 
+
+**Penting:** contoh tersebut belum membentuk satu rumus persentase yang konsisten. Karena itu, jangan membuat formula persentase tunggal yang diam-diam menghasilkan nilai berbeda dari contoh.
+
+Buat sistem komisi yang fleksibel dan dapat dikonfigurasi oleh Admin.
+
+Ketentuan implementasi:
+1. Simpan aturan komisi di database.
+2. Sediakan halaman pengaturan komisi untuk Admin.
+3. Dukung aturan komisi berupa nominal tetap, persentase, atau rentang harga bertingkat.
+4. Buat konfigurasi awal yang sesuai dengan contoh di atas.
+5. Jika rentang harga belum ditentukan, tandai sebagai pengaturan yang harus dilengkapi Admin, bukan mengarang rentang secara diam-diam.
+6. Validasi agar setiap harga yang diizinkan memiliki satu aturan komisi yang berlaku.
+7. Komisi dihitung berdasarkan harga kesepakatan akhir, bukan selalu berdasarkan harga awal.
+8. Hitung pendapatan bersih Seller dengan rumus:
+
+   Pendapatan bersih Seller = Harga kesepakatan − Komisi platform.
+
+9. Gunakan tipe data integer dalam Rupiah untuk nominal uang.
+10. Simpan snapshot aturan komisi dan nominal komisi pada transaksi agar perubahan kebijakan di masa depan tidak mengubah catatan transaksi lama.
+11. Jangan menghitung ulang transaksi Completed berdasarkan aturan terbaru.
+12. Jangan mengurangi pendapatan Seller dua kali.
+13. Tampilkan rincian perhitungan sebelum Buyer menyelesaikan konfirmasi transaksi.
+
+Untuk MVP, komisi adalah pencatatan pendapatan platform. Jangan mengklaim telah memproses pemotongan uang secara otomatis apabila website belum memiliki payment gateway atau mekanisme settlement yang benar-benar terintegrasi.
+
+Buat laporan Admin yang menampilkan:
+- Total nilai transaksi.
+- Total komisi yang tercatat.
+- Total pendapatan bersih Seller.
+- Komisi berdasarkan periode.
+- Komisi berdasarkan transaksi.
+- Transaksi yang dibatalkan atau disengketakan.
+- Status pencatatan pendapatan.
+
+Jangan menghitung transaksi yang dibatalkan sebagai pendapatan final platform.
+
+# 9. METODE DISTRIBUSI BARANG
+
+Sediakan tiga metode distribusi.
+
+## A. COD — Cash on Delivery
+
+Buyer dan Seller bertemu secara langsung pada waktu dan lokasi yang disepakati.
+
+Fitur:
+- Pilihan metode COD.
+- Catatan lokasi pertemuan.
+- Jadwal atau waktu yang disepakati.
+- Informasi instruksi penyerahan.
+- Status menunggu pertemuan.
+- Konfirmasi penyerahan.
+- Riwayat perubahan status.
+
+Sistem tidak boleh menyatakan bahwa uang sudah dibayar hanya karena Buyer menekan tombol konfirmasi.
+
+Untuk MVP, pembayaran COD dapat dicatat sebagai pembayaran langsung antara Buyer dan Seller, dengan status dan bukti yang sesuai. Jelaskan bahwa verifikasi pembayaran di luar platform memiliki keterbatasan.
+
+## B. Pengambilan di Second Campus
+
+Seller menyerahkan barang kepada pengelola Second Campus untuk disimpan sementara hingga diambil Buyer.
+
+Fitur:
+- Lokasi operasional pengambilan.
+- Catatan penerimaan barang dari Seller.
+- Waktu barang diterima.
+- Petugas penerima.
+- Kode pengambilan unik.
+- Status barang siap diambil.
+- Konfirmasi penyerahan kepada Buyer.
+- Catatan waktu pengambilan.
+
+Kode pengambilan harus dibuat secara aman, hanya dapat digunakan sesuai transaksi, dan tidak boleh ditebak dengan mudah.
+
+Jangan menampilkan barang sebagai Ready for Pickup sebelum petugas yang berwenang mencatat bahwa barang benar-benar sudah diterima.
+
+## C. Pengantaran oleh Second Campus
+
+Seller menyerahkan barang kepada pengelola untuk diantarkan ke alamat Buyer.
+
+Fitur:
+- Alamat tujuan.
+- Titik operasional Second Campus.
+- Perkiraan jarak.
+- Biaya distribusi.
+- Jadwal pengantaran.
+- Status pengiriman.
+- Catatan petugas pengantar.
+- Konfirmasi barang diterima.
+- Riwayat distribusi.
+
+### Ketentuan jarak dan biaya
+
+- Pengantaran gratis jika jarak maksimal 3 km dari titik operasional Second Campus.
+- Alamat harus berada dalam wilayah layanan.
+- Untuk jarak lebih dari 3 km, sistem harus menerapkan kebijakan biaya yang ditetapkan Admin.
+- Jangan mengarang tarif untuk jarak di atas 3 km.
+- Jika tarif belum dikonfigurasi, tampilkan bahwa biaya perlu dikonfirmasi sebelum pesanan disetujui.
+- Jangan mengizinkan checkout pengantaran di luar jangkauan layanan.
+- Tampilkan biaya distribusi secara terpisah dari harga barang dan komisi platform.
+
+Gunakan layanan geocoding atau perhitungan jarak yang sesuai jika dibutuhkan. Simpan koordinat operasional di pengaturan platform, bukan mengasumsikan lokasi tertentu.
+
+Jelaskan apakah perhitungan 3 km memakai jarak garis lurus atau jarak rute jalan. Jika menggunakan jarak rute jalan, gunakan penyedia routing yang sesuai dan jangan berpura-pura mendapatkan jarak jalan dari perhitungan garis lurus.
+
+Admin harus dapat:
+- Mengubah titik operasional.
+- Mengatur batas jangkauan.
+- Mengatur tarif distribusi.
+- Melihat pesanan distribusi.
+- Menetapkan petugas jika diperlukan.
+- Memperbarui status penyerahan berdasarkan proses operasional yang nyata.
+
+# 10. DASHBOARD BUYER DAN SELLER
+
+## Dashboard Buyer
+
+Buat ringkasan:
+- Transaksi aktif.
+- Menunggu konfirmasi.
+- Sedang diproses.
+- Menunggu pengambilan atau pengantaran.
+- Selesai.
+- Dibatalkan.
+- Penawaran yang sedang menunggu keputusan.
+- Riwayat pembelian.
+
+Sediakan navigasi ke detail transaksi dan notifikasi.
+
+## Dashboard Seller
+
+Buat ringkasan:
+- Total produk.
+- Produk tersedia.
+- Produk direservasi.
+- Produk terjual.
+- Penawaran masuk.
+- Pesanan aktif.
+- Total nilai penjualan.
+- Total komisi.
+- Total pendapatan bersih.
+- Riwayat penjualan.
+
+Pastikan semua statistik hanya mengambil data yang memang boleh dilihat oleh Seller tersebut.
+
+# 11. DASHBOARD ADMIN DAN TRAFFIC RECORD
+
+Buat dashboard Admin yang profesional dan informatif.
+
+Dashboard minimal terdiri dari beberapa bagian.
+
+## A. Ringkasan statistik
+
+Tampilkan:
+- Total pengunjung.
+- Total sesi pengunjung.
+- Pengunjung unik berdasarkan identitas anonim yang tersedia.
+- Total tampilan halaman.
+- Total pengguna terdaftar.
+- Total Buyer.
+- Total Seller.
+- Total produk.
+- Produk tersedia.
+- Total transaksi.
+- Transaksi aktif.
+- Transaksi selesai.
+- Transaksi dibatalkan.
+- Total nilai transaksi selesai.
+- Total komisi platform yang tercatat.
+
+Sediakan filter periode:
+- Hari ini.
+- 7 hari terakhir.
+- 30 hari terakhir.
+- Bulan ini.
+- Rentang tanggal khusus.
+
+## B. Traffic record
+
+Implementasikan pencatatan aktivitas pengunjung melalui tabel analytics tersendiri.
+
+Catat peristiwa seperti:
+- Page View.
+- Product View.
+- Search.
+- Login Success.
+- Registration Success.
+- Checkout Started.
+- Transaction Created.
+- Transaction Completed.
+
+Setiap event yang relevan dapat memiliki:
+- ID event.
+- Jenis event.
+- Waktu kejadian.
+- ID pengguna jika sudah login, bila diperlukan.
+- ID sesi anonim.
+- Path halaman.
+- ID produk atau transaksi jika relevan.
+- Metadata non-sensitif yang dibutuhkan untuk analisis.
+
+Ketentuan privasi:
+- Jangan merekam password, token autentikasi, data kartu, isi pesan pribadi, atau informasi sensitif yang tidak diperlukan.
+- Minimalkan data yang dikumpulkan.
+- Jangan menggunakan fingerprinting invasif.
+- Terapkan kebijakan retensi data dan akses yang sesuai.
+
+Bedakan secara jelas:
+- **Page views:** total tampilan halaman.
+- **Sessions:** jumlah sesi kunjungan.
+- **Unique visitors:** estimasi pengunjung unik berdasarkan metode identifikasi yang dijelaskan.
+- **Registered users:** akun terdaftar.
+- **Transactions:** catatan transaksi marketplace.
+- **Completed transactions:** transaksi yang telah memenuhi kriteria penyelesaian.
+
+Jangan menyebut page views sebagai pengunjung unik. Jangan menganggap kunjungan browser yang sama dari perangkat berbeda pasti berasal dari orang yang sama.
+
+Gunakan session ID anonim dengan mekanisme yang sesuai. Hindari menjadikan IP address sebagai identitas permanen.
+
+Pencatatan analytics harus dipisahkan dari logika transaksi. Event checkout atau transaksi selesai harus dicatat dengan mekanisme yang tidak mudah menghasilkan duplikasi, khususnya untuk event transaksi yang penting.
+
+## C. Visualisasi
+
+Gunakan grafik yang mudah dibaca:
+- Grafik traffic harian.
+- Grafik transaksi per hari.
+- Grafik transaksi selesai dan dibatalkan.
+- Grafik pendapatan komisi per periode.
+- Produk dengan tampilan terbanyak.
+- Kategori populer.
+- Metode distribusi yang paling banyak dipilih.
+
+Sediakan tabel aktivitas terbaru dan kemampuan memfilter periode.
+
+Semua angka harus berasal dari database atau agregasi data yang nyata. Jika belum ada data, tampilkan nilai nol atau empty state yang jelas. Jangan mengisi grafik dengan data dummy seolah-olah merupakan data asli.
+
+# 12. RANCANGAN DATABASE SUPABASE
+
+Buat skema PostgreSQL yang terstruktur dan ternormalisasi.
+
+Minimal sediakan tabel berikut:
+
+1. `profiles`
+   - ID pengguna yang terhubung dengan Supabase Auth.
+   - Nama tampilan.
+   - Avatar.
+   - Role.
+   - Informasi profil yang diperlukan.
+
+2. `categories`
+   - Nama kategori.
+   - Slug.
+   - Status aktif.
+
+3. `products`
+   - Seller ID.
+   - Nama.
+   - Deskripsi.
+   - Kategori ID.
+   - Kondisi.
+   - Harga awal.
+   - Status.
+   - Timestamp pembuatan dan pembaruan.
+
+4. `product_images`
+   - Product ID.
+   - Storage path.
+   - Urutan gambar.
+   - Timestamp.
+
+5. `offers`
+   - Product ID.
+   - Buyer ID.
+   - Harga penawaran.
+   - Status.
+   - Waktu keputusan Seller.
+
+6. `transactions`
+   - Product ID.
+   - Buyer ID.
+   - Seller ID.
+   - Harga kesepakatan.
+   - Komisi snapshot.
+   - Pendapatan bersih Seller.
+   - Metode distribusi.
+   - Status transaksi.
+   - Status pembayaran atau pencatatan pembayaran.
+   - Timestamp.
+
+7. `transaction_status_history`
+   - Transaction ID.
+   - Status sebelumnya.
+   - Status baru.
+   - Aktor.
+   - Catatan.
+   - Timestamp.
+
+8. `commission_rules`
+   - Jenis aturan.
+   - Nilai atau persentase komisi.
+   - Batas harga jika menggunakan tingkatan.
+   - Status aktif.
+   - Masa berlaku.
+   - Pembuat atau pengubah aturan.
+
+9. `distribution_settings`
+   - Titik operasional.
+   - Batas jarak.
+   - Konfigurasi biaya.
+   - Wilayah layanan.
+   - Status aktif.
+
+10. `deliveries`
+    - Transaction ID.
+    - Alamat atau lokasi tujuan sesuai kebutuhan.
+    - Jarak yang dihitung.
+    - Biaya.
+    - Status penyerahan.
+    - Informasi petugas yang diperlukan.
+    - Timestamp.
+
+11. `notifications`
+    - User ID.
+    - Jenis notifikasi.
+    - Judul dan isi yang aman.
+    - Referensi transaksi atau penawaran.
+    - Status dibaca.
+    - Timestamp.
+
+12. `analytics_events`
+    - Jenis event.
+    - Session ID.
+    - User ID jika relevan.
+    - Path.
+    - Referensi produk atau transaksi jika diperlukan.
+    - Timestamp.
+
+13. `admin_audit_logs`
+    - Admin ID.
+    - Jenis tindakan.
+    - Objek yang terpengaruh.
+    - Ringkasan perubahan yang aman.
+    - Timestamp.
+
+Tambahkan foreign key, index, constraint, unique constraint, default value, dan kebijakan penghapusan yang tepat.
+
+Jika dibutuhkan, tambahkan tabel pendukung untuk alamat, metode pembayaran, dispute, atau catatan operasional. Hindari membuat tabel yang berlebihan tanpa tujuan.
+
+Pastikan:
+- Data transaksi tidak hilang ketika produk dinonaktifkan.
+- Harga dan komisi transaksi lama tidak berubah ketika konfigurasi baru diterapkan.
+- ID pengguna merujuk ke Supabase Auth dengan benar.
+- Status transaksi dibatasi oleh aturan yang valid.
+- Nominal uang tidak disimpan sebagai floating-point.
+- Query dashboard menggunakan agregasi yang sesuai.
+
+# 13. ROW LEVEL SECURITY DAN KEAMANAN
+
+Buat migration SQL yang mengaktifkan RLS untuk tabel yang relevan.
+
+Kebijakan dasar:
+
+**Produk**
+- Publik dapat membaca produk yang tersedia.
+- Seller dapat membuat produk atas nama dirinya sendiri.
+- Seller hanya dapat mengedit dan menonaktifkan produk miliknya.
+- Admin yang sah dapat memoderasi produk.
+
+**Penawaran**
+- Buyer hanya dapat melihat dan mengelola penawaran miliknya.
+- Seller hanya dapat melihat penawaran pada produknya.
+- Seller hanya dapat menerima atau menolak penawaran yang menjadi kewenangannya.
+- Perubahan status divalidasi di sisi server.
+
+**Transaksi**
+- Buyer dan Seller hanya dapat membaca transaksi yang berkaitan dengan dirinya.
+- Pengguna tidak boleh mengubah harga final, komisi, atau status penyelesaian secara bebas.
+- Operasi penting dijalankan melalui fungsi server atau transaksi database yang aman.
+
+**Profil**
+- Pengguna dapat membaca dan mengubah informasi profil yang diizinkan.
+- Pengguna tidak dapat menaikkan role dirinya menjadi Admin.
+- Data pribadi hanya dapat dibaca sesuai kebutuhan dan izin.
+
+**Komisi dan pengaturan platform**
+- Pengguna biasa tidak dapat mengubah aturan.
+- Hanya Admin yang terotorisasi yang dapat mengelola pengaturan melalui jalur yang aman.
+
+**Analytics dan audit**
+- Pengunjung tidak boleh membaca seluruh analytics.
+- Pengguna biasa tidak boleh membaca audit log Admin.
+- Penulisan event dibatasi agar tidak menjadi sarana spam atau manipulasi statistik.
+- Admin hanya dapat melihat data sesuai hak aksesnya.
+
+Jangan hanya membuat RLS tanpa menguji apakah setiap kebijakan benar-benar membatasi akses.
+
+# 14. NOTIFIKASI DAN PENANGANAN KESALAHAN
+
+Implementasikan notifikasi dalam aplikasi untuk:
+- Penawaran baru.
+- Penawaran diterima.
+- Penawaran ditolak.
+- Pesanan baru.
+- Perubahan status transaksi.
+- Barang siap diambil.
+- Barang dalam pengantaran.
+- Konfirmasi penerimaan.
+- Pembatalan atau sengketa transaksi.
+
+Gunakan status loading, success, empty, dan error pada seluruh proses utama.
+
+Jangan menampilkan pesan sukses ketika operasi database gagal.
+
+Tangani:
+- Sesi login kedaluwarsa.
+- Koneksi gagal.
+- Upload foto gagal.
+- Produk sudah dibeli orang lain.
+- Penawaran tidak valid.
+- Transaksi dibatalkan.
+- Biaya distribusi belum dikonfigurasi.
+- Akses ditolak.
+- Data tidak ditemukan.
+
+Gunakan pesan bahasa Indonesia yang jelas dan tidak membocorkan informasi internal.
+
+# 15. RESPONSIVITAS DAN AKSESIBILITAS
+
+Pastikan website berjalan dengan baik di:
+- Desktop.
+- Laptop.
+- Tablet.
+- Smartphone Android.
+
+Perhatikan:
+- Grid produk adaptif.
+- Navigasi mobile.
+- Form yang mudah digunakan.
+- Tombol dengan ukuran sentuh yang memadai.
+- Modal dan dropdown yang dapat digunakan di perangkat sentuh.
+- Kontras warna.
+- Label formulir.
+- Navigasi keyboard.
+- Alt text gambar.
+- Reduced motion.
+- Loading yang tidak menggeser layout secara berlebihan.
+
+Pertahankan animasi Reelmark yang relevan, tetapi jangan membuat animasi menghambat navigasi, proses checkout, atau aksesibilitas.
+
+# 16. PENGUJIAN DAN ACCEPTANCE CRITERIA
+
+Jangan berhenti pada pembuatan tampilan statis.
+
+Website dinyatakan memenuhi MVP jika skenario berikut berhasil diuji:
+
+1. Pengunjung tanpa login dapat membuka landing page, mencari produk, menggunakan filter, dan melihat detail produk.
+2. Pengunjung tanpa login yang menekan Beli Sekarang atau Ajukan Penawaran diarahkan ke login.
+3. Buyer dapat mendaftar, login, dan mengajukan penawaran yang valid.
+4. Seller dapat menambah, mengedit, dan menonaktifkan produknya sendiri.
+5. Seller tidak dapat mengubah produk milik pengguna lain.
+6. Seller dapat menerima atau menolak penawaran yang menjadi kewenangannya.
+7. Harga kesepakatan tercatat dengan benar.
+8. Komisi dan pendapatan bersih dihitung sesuai aturan yang dikonfigurasi.
+9. Produk tidak dapat menghasilkan dua transaksi aktif yang bertentangan.
+10. Buyer dan Seller dapat melihat transaksi masing-masing tanpa mengakses transaksi pengguna lain.
+11. Ketiga metode distribusi dapat dipilih dan memiliki alur status yang sesuai.
+12. Pengantaran gratis hanya berlaku sesuai batas jarak dan konfigurasi yang ditetapkan.
+13. Admin dapat melihat statistik traffic dan transaksi yang bersumber dari data aktual.
+14. Role Admin tidak dapat diperoleh melalui registrasi publik atau manipulasi frontend.
+15. RLS mencegah akses lintas pengguna yang tidak diizinkan.
+16. Perubahan status penting tercatat di riwayat transaksi.
+17. Kegagalan koneksi tidak menghasilkan notifikasi sukses palsu.
+18. Website berfungsi dengan baik pada perangkat mobile.
+
+Buat pengujian untuk akses yang diizinkan maupun akses yang harus ditolak.
+
+# 17. STRATEGI IMPLEMENTASI
+
+Kerjakan pengembangan secara bertahap.
+
+**Tahap 1 — Audit proyek**
+- Periksa kode dan struktur Reelmark.
+- Identifikasi komponen yang dapat digunakan kembali.
+- Identifikasi bagian yang perlu diganti.
+- Pastikan teknologi yang digunakan benar-benar sesuai dengan kode saat ini.
+
+**Tahap 2 — Desain Second Campus**
+- Adaptasikan identitas visual.
+- Buat navbar, landing page, katalog, dan detail produk.
+- Pastikan desain responsif.
+
+**Tahap 3 — Database dan autentikasi**
+- Buat migration SQL.
+- Konfigurasikan Supabase Auth.
+- Buat profil dan role.
+- Aktifkan serta uji RLS.
+
+**Tahap 4 — Marketplace**
+- Implementasikan CRUD produk.
+- Integrasikan Supabase Storage.
+- Implementasikan penawaran dan pembelian.
+- Buat transaksi yang aman dari kondisi balapan.
+
+**Tahap 5 — Distribusi dan komisi**
+- Implementasikan ketiga metode distribusi.
+- Buat aturan komisi yang dapat dikonfigurasi.
+- Implementasikan perhitungan pendapatan seller.
+- Buat riwayat transaksi.
+
+**Tahap 6 — Dashboard**
+- Buat dashboard Buyer dan Seller.
+- Buat dashboard Admin.
+- Integrasikan analytics dan laporan pendapatan.
+
+**Tahap 7 — Pengujian**
+- Uji seluruh role.
+- Uji RLS.
+- Uji alur transaksi.
+- Uji komisi.
+- Uji distribusi.
+- Uji analytics.
+- Perbaiki seluruh bug yang ditemukan.
+
+# 18. INSTRUKSI KERJA UNTUK AI STUDIO
+
+Ikuti instruksi berikut secara ketat:
+
+1. Pelajari proyek yang sudah ada sebelum mengubah kode.
+2. Pertahankan komponen dan animasi Reelmark yang masih relevan.
+3. Jangan menghapus seluruh proyek lalu menggantinya dengan landing page generik.
+4. Jangan hanya membuat desain dashboard tanpa fungsionalitas.
+5. Jangan membuat tombol yang tidak memiliki aksi.
+6. Jangan menggunakan data dummy sebagai data transaksi atau statistik produksi.
+7. Jangan membuat integrasi Supabase palsu.
+8. Jangan menaruh secret key di frontend.
+9. Jangan memberikan akses Admin kepada pengguna biasa.
+10. Jangan mengklaim transaksi atau pembayaran berhasil tanpa bukti dari proses yang benar-benar berjalan.
+11. Jangan mengarang tarif komisi atau distribusi yang belum ditentukan.
+12. Jika ada konfigurasi yang belum tersedia, buat pengaturan yang dapat dikelola Admin dan jelaskan konfigurasi yang harus dilengkapi.
+13. Gunakan komponen, fungsi, dan struktur data yang konsisten agar proyek mudah dipelihara mahasiswa.
+14. Hindari dependensi tambahan yang tidak diperlukan.
+15. Jangan merusak fitur yang sudah bekerja tanpa alasan teknis yang jelas.
+
+Jika seluruh perubahan tidak dapat diselesaikan sekaligus, prioritaskan implementasi secara bertahap dan pastikan setiap tahap tetap konsisten dengan arsitektur yang sama.
+
+## HASIL YANG HARUS DIBERIKAN
+
+Setelah mengembangkan proyek, jelaskan:
+
+- Fitur yang berhasil diimplementasikan.
+- File yang dibuat dan diubah.
+- Struktur database dan migration SQL.
+- Konfigurasi Supabase yang harus dilakukan.
+- Environment variables yang diperlukan tanpa membocorkan secret.
+- Cara membuat akun Admin secara aman.
+- Cara menjalankan dan menguji proyek.
+- Fitur yang sudah terhubung ke database.
+- Fitur yang masih memerlukan konfigurasi eksternal.
+- Hasil pengujian dan bug yang masih tersisa.
+
+**Prioritas utama:** menghasilkan Second Campus yang memiliki desain glassmorphism profesional, katalog publik, autentikasi, role Buyer/Seller/Admin, transaksi dan penawaran yang aman, komisi yang transparan, tiga metode distribusi, serta dashboard Admin dengan traffic record dan statistik transaksi yang nyata.

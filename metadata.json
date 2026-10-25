@@ -1,0 +1,6 @@
+{
+  "name": "Reelmark - Short-Form Video Creator Marketplace",
+  "description": "Captivate crowds with snackable reels. A soft mint studio landing hero featuring an arched, draggable 3D cylindrical carousel of short-form product videos with hand-drawn notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
