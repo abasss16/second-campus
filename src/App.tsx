@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ProductCatalog } from './components/ProductCatalog';
@@ -23,10 +23,12 @@ import {
   Product, Profile, Offer, ProductCategory 
 } from './types';
 import { appStore, formatRupiah } from './lib/store';
+import { uploadImageWithFallback } from './lib/imageUpload';
 import { 
   BookOpen, Laptop, Shirt, Home, GraduationCap, 
   Bike, Package, ArrowRight, ShieldCheck, Sparkles, 
-  CheckCircle2, RefreshCw, MapPin, Store, Truck, Tag, User 
+  CheckCircle2, RefreshCw, MapPin, Store, Truck, Tag, User,
+  Camera, Loader2 
 } from 'lucide-react';
 
 export default function App() {
@@ -49,6 +51,37 @@ export default function App() {
 
   // Products from store
   const [products, setProducts] = useState<Product[]>(appStore.getProducts());
+
+  // Profile avatar upload state
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [profileNotice, setProfileNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (avatarInputRef.current) avatarInputRef.current.value = '';
+    if (!file || !currentUser) return;
+
+    setProfileNotice(null);
+    setIsUploadingAvatar(true);
+    try {
+      const uploadRes = await uploadImageWithFallback(file, currentUser.id, 'avatars');
+      await appStore.updateProfile({ avatar_url: uploadRes.url });
+      setProfileNotice({
+        type: 'success',
+        text: uploadRes.usedStorage
+          ? 'Foto profil berhasil diperbarui dan tersimpan ke Supabase Storage!'
+          : 'Foto profil berhasil diperbarui!',
+      });
+    } catch (err: any) {
+      setProfileNotice({
+        type: 'error',
+        text: err?.message || 'Gagal mengganti foto profil.',
+      });
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
 
   // Subscribe to central store updates
   useEffect(() => {
@@ -182,7 +215,7 @@ export default function App() {
                     3 Cara Serah Terima Barang Tanpa Khawatir
                   </h3>
                   <p className="text-xs sm:text-sm text-[#FAF6F0]/80 leading-relaxed mb-6">
-                    Pilih metode yang paling cocok dengan jadwal kuliahmu: COD langsung, titip di Loket Hub SC, atau kurir pengantaran kampus (gratis dalam radius 3 km).
+                    Pilih metode yang paling cocok dengan jadwal kuliahmu: COD langsung di kantin/selasar kampus, titip di Loket Hub SC (Gedung Student Center), atau kurir pengantaran kampus (gratis dalam radius 3 km).
                   </p>
 
                   <div className="flex items-center gap-3 flex-wrap">
@@ -374,18 +407,83 @@ export default function App() {
             <h1 className="font-['Inter_Tight'] font-bold text-3xl text-[#1A1818]">Pengaturan Akun</h1>
             {currentUser ? (
               <div className="bg-white p-6 rounded-3xl border border-[#EFECE6] space-y-4 shadow-2xs">
-                <div className="flex items-center gap-4">
-                  <img src={currentUser.avatar_url} alt={currentUser.display_name} className="w-16 h-16 rounded-full object-cover ring-2 ring-[#C5A880]" />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="relative group shrink-0">
+                      <img
+                        src={currentUser.avatar_url}
+                        alt={currentUser.display_name}
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-2 ring-[#C5A880]"
+                      />
+                      <button
+                        type="button"
+                        disabled={isUploadingAvatar}
+                        onClick={() => avatarInputRef.current?.click()}
+                        className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#1A1818] hover:bg-[#B8860B] text-white flex items-center justify-center shadow-md cursor-pointer transition-colors disabled:opacity-60"
+                        title="Ganti Foto Profil"
+                      >
+                        {isUploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg text-[#1A1818]">{currentUser.display_name}</h3>
+                      <p className="text-xs text-[#524B46]">{currentUser.email}</p>
+                      <span className="text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#E8E2D5] text-[#1A1818] inline-block mt-1">
+                        Peran: {currentUser.role === 'admin' || currentUser.role === 'super_admin' ? 'Administrator' : (currentUser.is_seller ? 'Penjual & Pembeli' : 'Pembeli')}
+                      </span>
+                    </div>
+                  </div>
+
                   <div>
-                    <h3 className="font-bold text-lg text-[#1A1818]">{currentUser.display_name}</h3>
-                    <p className="text-xs text-[#524B46]">{currentUser.email}</p>
-                    <span className="text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#E8E2D5] text-[#1A1818] inline-block mt-1">
-                      Peran: {currentUser.role === 'admin' ? 'Administrator' : (currentUser.is_seller ? 'Penjual & Pembeli' : 'Pembeli')}
-                    </span>
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarFileChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={isUploadingAvatar}
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="px-4 py-2 rounded-full bg-[#C5A880]/20 hover:bg-[#C5A880] text-[#1A1818] hover:text-white border border-[#C5A880]/40 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      {isUploadingAvatar ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Mengunggah Foto...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>Ganti Foto Profil</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
+                {profileNotice && (
+                  <div className={`p-3 rounded-xl text-xs font-medium border ${
+                    profileNotice.type === 'success'
+                      ? 'bg-[#C5A880]/15 border-[#C5A880]/30 text-[#B8860B]'
+                      : 'bg-red-50 border-red-200 text-red-700'
+                  }`}>
+                    {profileNotice.text}
+                  </div>
+                )}
+
                 <div className="space-y-3 pt-3 border-t border-[#EFECE6] text-xs">
+                  <div>
+                    <label className="block text-[#524B46] mb-1 font-semibold">Nama Tampilan:</label>
+                    <input
+                      type="text"
+                      value={currentUser.display_name}
+                      onChange={(e) => appStore.updateProfile({ display_name: e.target.value })}
+                      className="w-full p-2.5 bg-[#FAF6F0] border border-[#EFECE6] rounded-xl font-medium"
+                    />
+                  </div>
+
                   <div>
                     <label className="block text-[#524B46] mb-1 font-semibold">Universitas / Kampus:</label>
                     <input
@@ -418,7 +516,7 @@ export default function App() {
                 </div>
 
                 <div className="bg-[#E8E2D5]/50 p-3.5 rounded-xl text-xs text-[#1A1818] font-medium border border-[#D8CEBE]">
-                  ✓ Informasi profil Anda tersimpan aman dan hanya dibagikan secara relevan saat kesepakatan transaksi tercapai.
+                  ✓ Informasi profil dan foto Anda tersimpan aman dan hanya dibagikan secara relevan saat kesepakatan transaksi tercapai.
                 </div>
               </div>
             ) : (

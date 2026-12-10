@@ -29,9 +29,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // Register State
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regUniversity, setRegUniversity] = useState('UMP');
-  const [regFaculty, setRegFaculty] = useState('');
-  const [regPhone, setRegPhone] = useState('');
+  const [regUniversity, setRegUniversity] = useState('Universitas Indonesia');
+  const [regFaculty, setRegFaculty] = useState('Fakultas Teknik');
+  const [regPhone, setRegPhone] = useState('081234567890');
   const [regPassword, setRegPassword] = useState('');
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -137,6 +137,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <li>Buka Dashboard Supabase → Pilih menu <strong>SQL Editor</strong>.</li>
                     <li>Jalankan skrip pembersihan: <code>supabase/migrations/20261025_cleanup_auth_triggers_and_rls.sql</code>.</li>
                     <li>Skrip ini akan menghapus trigger lawas yang memblokir login dan mengaktifkan akun Super Admin.</li>
+                  </ol>
+                </div>
+              )}
+              {(errorMessage.toLowerCase().includes('rate limit') || errorMessage.toLowerCase().includes('konfirmasi email')) && (
+                <div className="text-[11px] text-amber-900 bg-amber-50 p-2.5 rounded-xl mt-1.5 leading-relaxed space-y-1 border border-amber-200">
+                  <p className="font-semibold">Solusi di Supabase Dashboard:</p>
+                  <ol className="list-decimal pl-4 space-y-0.5 text-[10px]">
+                    <li>Buka Supabase Dashboard → <strong>Authentication</strong> → <strong>Providers</strong> → <strong>Email</strong>.</li>
+                    <li><strong>Matikan (OFF)</strong> toggle <strong>Confirm email</strong> lalu klik <strong>Save</strong>.</li>
+                    <li>Dengan begitu pendaftaran tidak terkena limit email bawaan Supabase (2 email/jam) dan akun langsung aktif.</li>
                   </ol>
                 </div>
               )}

@@ -813,28 +813,43 @@ class Store {
           name: authError.name,
         });
         const errMsg = (authError.message || '').toLowerCase();
-        if (errMsg.includes('already') || authError.status === 400) {
-          throw new Error('Email ini sudah terdaftar. Silakan pilih tab "Masuk Akun" dan masukkan kata sandi Anda.');
+
+        if (errMsg.includes('rate limit') || errMsg.includes('email rate') || authError.status === 429) {
+          throw new Error(
+            'Batas pengiriman email verifikasi Supabase terlampaui (Email rate limit exceeded). ' +
+            'Matikan "Confirm email" di Supabase Dashboard (Authentication → Providers → Email) agar pendaftaran langsung aktif tanpa mengirim email, lalu coba daftar lagi.'
+          );
+        }
+        if (errMsg.includes('already') || errMsg.includes('registered') || authError.status === 422) {
+          throw new Error('Email ini sudah terdaftar di Supabase. Silakan pilih tab "Masuk Akun" dan masukkan kata sandi Anda.');
         }
         if (errMsg.includes('database error querying schema') || authError.status === 500) {
-          console.warn('[Supabase Auth Registration Recovery] Memproses pendaftaran langsung ke skema profil pengguna.');
-        } else {
-          throw new Error(authError.message || 'Gagal mendaftar ke server Supabase.');
+          throw new Error(
+            'Kendala skema internal Supabase ("Database error querying schema") saat pendaftaran. ' +
+            'Jalankan skrip migrasi pembersihan (20261025_cleanup_auth_triggers_and_rls.sql) di Supabase SQL Editor terlebih dahulu.'
+          );
         }
+        throw new Error(authError.message || 'Gagal mendaftar ke server Supabase.');
       }
 
-      if (authData?.user) {
-        resolvedId = authData.user.id;
-      } else {
-        // Fallback ID jika GoTrue auth.users sedang mengalami kendala skema
-        resolvedId = '22222222-2222-4222-a222-' + Date.now().toString().padStart(12, '0').slice(-12);
+      if (!authData?.user) {
+        throw new Error('Pendaftaran tidak mengembalikan data pengguna dari Supabase. Silakan coba lagi.');
       }
+
+      // Ketika Confirm Email aktif dan email sudah terdaftar sebelumnya, Supabase mengembalikan identities: []
+      if (Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+        throw new Error('Email ini sudah terdaftar sebelumnya. Silakan masuk melalui tab "Masuk Akun" menggunakan kata sandi Anda yang terdahulu.');
+      }
+
+      resolvedId = authData.user.id;
+      const defaultAvatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleanName)}`;
 
       // 2. Pastikan record di public.profiles tersimpan
       const profilePayload = {
         id: resolvedId,
         email: cleanEmail,
         display_name: cleanName,
+        avatar_url: defaultAvatar,
         university: cleanUniv,
         faculty: cleanFaculty,
         phone_number: cleanPhone,
@@ -851,12 +866,28 @@ class Store {
         console.warn('[Supabase Profiles] Upsert notice:', upsertErr.message);
       }
 
-      // Pastikan ada sesi aktif (jika auto-confirm diaktifkan di Supabase)
-      if (!authData.session) {
-        await supabase.auth.signInWithPassword({
+      // 3. Pastikan sesi Auth aktif (jika auto-confirm dimatikan di Supabase, session null -> coba sign in)
+      let activeSession = authData.session;
+      if (!activeSession) {
+        const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
           password: cleanPass,
-        }).catch(() => {});
+        });
+        if (signInErr) {
+          const signInMsg = (signInErr.message || '').toLowerCase();
+          if (signInMsg.includes('email not confirmed')) {
+            throw new Error(
+              'Akun berhasil dibuat, namun Supabase masih mewajibkan konfirmasi email. ' +
+              'Silakan cek kotak masuk/spam email Anda untuk klik tautan verifikasi, ATAU matikan opsi "Confirm email" di Supabase Dashboard (Authentication → Providers → Email) lalu masuk di tab "Masuk Akun".'
+            );
+          }
+          throw new Error(signInErr.message || 'Akun terdaftar tetapi gagal membuat sesi masuk. Silakan coba masuk di tab "Masuk Akun".');
+        }
+        activeSession = signInData.session;
+      }
+
+      if (!activeSession) {
+        throw new Error('Sesi autentikasi Supabase belum aktif. Silakan masuk di tab "Masuk Akun".');
       }
     }
 
@@ -911,10 +942,32 @@ class Store {
           errMsg.includes('invalid login credentials') || 
           errMsg.includes('invalid credentials')
         ) {
+          // Cek apakah email tersebut sudah ada di tabel public.profiles untuk pesan yang lebih akurat
+          try {
+            const { data: existingProf } = await supabase
+              .from('profiles')
+              .select('id')
+              .eq('email', cleanEmail)
+              .maybeSingle();
+
+            if (!existingProf) {
+              throw new Error(
+                'Email ini belum terdaftar di database Supabase atau kata sandi salah. ' +
+                'Jika sebelumnya gagal daftar karena batas email Supabase (rate limit), silakan matikan "Confirm email" di Supabase Dashboard lalu daftar ulang.'
+              );
+            }
+          } catch (lookupErr: any) {
+            if (lookupErr?.message?.includes('belum terdaftar')) {
+              throw lookupErr;
+            }
+          }
           throw new Error('Email atau kata sandi yang Anda masukkan salah. Pastikan password sudah sesuai.');
         }
         if (errMsg.includes('email not confirmed')) {
-          throw new Error('Email akun ini belum dikonfirmasi di Supabase. Mohon periksa email Anda atau konfirmasi via Supabase Dashboard.');
+          throw new Error('Email akun ini belum dikonfirmasi di Supabase. Mohon periksa email Anda atau matikan "Confirm email" / konfirmasi user via Supabase Dashboard.');
+        }
+        if (errMsg.includes('rate limit') || error.status === 429) {
+          throw new Error('Terlalu banyak percobaan login atau batas email Supabase terlampaui. Tunggu beberapa menit atau periksa pengaturan Auth di Supabase.');
         }
         if (errMsg.includes('database error querying schema') || error.status === 500) {
           // Jika skema auth di Supabase mengalami kendala (HTTP 500)
@@ -1099,22 +1152,49 @@ class Store {
     this.setCurrentUser(null);
   }
 
-  public updateProfile(updated: Partial<Profile>) {
+  public async updateProfile(updated: Partial<Profile>): Promise<void> {
     if (!this.currentUser) return;
-    this.currentUser = { ...this.currentUser, ...updated };
-    this.profiles = this.profiles.map(p => p.id === this.currentUser!.id ? this.currentUser! : p);
-    
-    if (supabase) {
-      supabase.from('profiles').update({
-        display_name: this.currentUser.display_name,
-        university: this.currentUser.university,
-        faculty: this.currentUser.faculty,
-        phone_number: this.currentUser.phone_number,
-        is_seller: this.currentUser.is_seller,
-      }).eq('id', this.currentUser.id).then();
-    }
+    const nextUser: Profile = { ...this.currentUser, ...updated };
+    this.currentUser = nextUser;
+    this.profiles = this.profiles.map(p => p.id === nextUser.id ? nextUser : p);
+
+    // Sinkronkan juga avatar/nama penjual pada daftar produk milik user di memori
+    this.products = this.products.map(p =>
+      p.seller_id === nextUser.id || normalizeId(p.seller_id) === normalizeId(nextUser.id)
+        ? {
+            ...p,
+            seller_name: nextUser.display_name,
+            seller_avatar: nextUser.avatar_url,
+            seller_faculty: nextUser.faculty,
+          }
+        : p
+    );
 
     this.persist();
+    this.notify();
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: authData } = await supabase.auth.getUser();
+      const targetUserId = authData?.user?.id || nextUser.id;
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          display_name: nextUser.display_name,
+          avatar_url: nextUser.avatar_url,
+          university: nextUser.university,
+          faculty: nextUser.faculty,
+          phone_number: nextUser.phone_number,
+          is_seller: nextUser.is_seller,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', targetUserId);
+
+      if (error) {
+        console.error('[Supabase Profiles Update Error]:', error);
+        throw new Error(`Gagal menyimpan perubahan profil ke Supabase: ${error.message}`);
+      }
+    }
   }
 
   public getProducts(): Product[] {
@@ -1317,23 +1397,110 @@ class Store {
     return localProduct;
   }
 
-  public updateProduct(id: string, updates: Partial<Product>) {
-    const product = this.products.find(p => p.id === id);
-    if (!product) throw new Error('Produk tidak ditemukan');
+  public async updateProduct(id: string, updates: Partial<Product>): Promise<Product> {
+    const targetId = normalizeId(id);
+    const existingIndex = this.products.findIndex(
+      p => p.id === targetId || p.id === id || normalizeId(p.id) === targetId
+    );
+    if (existingIndex === -1) throw new Error('Produk tidak ditemukan');
 
-    Object.assign(product, updates, { updated_at: new Date().toISOString() });
+    const prevProduct = this.products[existingIndex];
+    const nowIso = new Date().toISOString();
+    const updatedProduct: Product = {
+      ...prevProduct,
+      ...updates,
+      id: prevProduct.id,
+      updated_at: nowIso,
+    };
 
-    if (supabase) {
-      supabase.from('products').update({
-        name: updates.name,
-        description: updates.description,
-        original_price: updates.original_price,
-        condition: updates.condition,
-        status: updates.status,
-      }).eq('id', id).then();
+    if (isSupabaseConfigured && supabase) {
+      const { data: authData, error: authErr } = await supabase.auth.getUser();
+      const authUser = authData?.user;
+      if (authErr || !authUser) {
+        throw new Error('Sesi masuk Supabase tidak ditemukan atau sudah kedaluwarsa. Silakan keluar lalu masuk kembali sebelum mengubah foto/data produk.');
+      }
+
+      const validCategories = ['buku', 'elektronik', 'fashion', 'perlengkapan-kos', 'peralatan-kuliah', 'hobi-olahraga', 'lainnya'];
+      const categoryToSave = updatedProduct.category && validCategories.includes(updatedProduct.category)
+        ? updatedProduct.category
+        : prevProduct.category;
+
+      const dbPayload: Record<string, unknown> = {
+        name: updatedProduct.name,
+        description: updatedProduct.description,
+        category_id: categoryToSave,
+        condition: updatedProduct.condition,
+        original_price: Math.round(updatedProduct.original_price),
+        status: updatedProduct.status,
+        allow_cod: updatedProduct.allow_cod,
+        allow_pickup: updatedProduct.allow_pickup,
+        allow_delivery: updatedProduct.allow_delivery,
+        location_note: updatedProduct.location_note || 'Hub Kampus Second Campus',
+        updated_at: nowIso,
+      };
+
+      const { data: updatedRows, error: updateErr } = await supabase
+        .from('products')
+        .update(dbPayload)
+        .eq('id', prevProduct.id)
+        .select();
+
+      if (updateErr) {
+        console.error('[Supabase Products Update Error]:', updateErr);
+        throw new Error(`Gagal memperbarui data produk di Supabase: ${updateErr.message}`);
+      }
+
+      // Jika baris produk belum ada di tabel products Supabase (misal produk awal), lakukan insert/upsert
+      if (!updatedRows || updatedRows.length === 0) {
+        const { error: upsertErr } = await supabase
+          .from('products')
+          .upsert({
+            id: prevProduct.id,
+            seller_id: authUser.id,
+            ...dbPayload,
+          }, { onConflict: 'id' });
+
+        if (upsertErr) {
+          console.error('[Supabase Products Upsert Error]:', upsertErr);
+          throw new Error(`Gagal menyimpan perubahan produk di Supabase: ${upsertErr.message}`);
+        }
+      }
+
+      // Sinkronkan ulang daftar foto di tabel product_images jika updates.images diberikan
+      if (updates.images && updates.images.length > 0) {
+        const { error: delImgErr } = await supabase
+          .from('product_images')
+          .delete()
+          .eq('product_id', prevProduct.id);
+
+        if (delImgErr) {
+          console.warn('[Supabase Product Images Delete Notice]:', delImgErr.message);
+        }
+
+        const imageRows = updates.images.map((url, idx) => ({
+          product_id: prevProduct.id,
+          image_url: url,
+          storage_path: url.includes('/product-images/')
+            ? url.split('/product-images/')[1].split('?')[0] || `products/${prevProduct.id}/${idx}.jpg`
+            : `products/${prevProduct.id}/${idx}.jpg`,
+          display_order: idx,
+        }));
+
+        const { error: insImgErr } = await supabase
+          .from('product_images')
+          .insert(imageRows);
+
+        if (insImgErr) {
+          console.error('[Supabase Product Images Insert Error]:', insImgErr);
+          throw new Error(`Data produk tersimpan, namun gagal memperbarui foto di database Supabase: ${insImgErr.message}. Periksa kebijakan RLS tabel product_images.`);
+        }
+      }
     }
 
+    this.products = this.products.map((p, idx) => (idx === existingIndex ? updatedProduct : p));
     this.persist();
+    this.notify();
+    return updatedProduct;
   }
 
   public async setProductStatus(id: string, status: Product['status']) {

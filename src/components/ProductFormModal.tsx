@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Product, ProductCategory, ProductCondition, Profile } from '../types';
 import { appStore } from '../lib/store';
-import { supabase } from '../lib/supabase';
+import { uploadImageWithFallback } from '../lib/imageUpload';
 
 interface ProductFormModalProps {
   currentUser: Profile | null;
@@ -39,15 +39,6 @@ const CATEGORY_OPTIONS: { id: ProductCategory; name: string }[] = [
   { id: 'lainnya', name: 'Lainnya' },
 ];
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = (err) => reject(err);
-    reader.readAsDataURL(file);
-  });
-}
-
 export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   currentUser,
   productToEdit,
@@ -59,11 +50,11 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [description, setDescription] = useState(productToEdit?.description || '');
   const [category, setCategory] = useState<ProductCategory>(productToEdit?.category || 'buku');
   const [condition, setCondition] = useState<ProductCondition>(productToEdit?.condition || 'Baik');
-  const [originalPrice, setOriginalPrice] = useState<number>(productToEdit?.original_price || 0);
+  const [originalPrice, setOriginalPrice] = useState<number>(productToEdit?.original_price || 50000);
   const [allowCod, setAllowCod] = useState<boolean>(productToEdit ? productToEdit.allow_cod : true);
   const [allowPickup, setAllowPickup] = useState<boolean>(productToEdit ? productToEdit.allow_pickup : true);
   const [allowDelivery, setAllowDelivery] = useState<boolean>(productToEdit ? productToEdit.allow_delivery : true);
-  const [locationNote, setLocationNote] = useState<string>(productToEdit?.location_note || '');
+  const [locationNote, setLocationNote] = useState<string>(productToEdit?.location_note || 'Dekat Kantin / Hub Kampus');
   
   // Image files & preview state
   const [imageItems, setImageItems] = useState<SelectedImageItem[]>(() => {
@@ -202,43 +193,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         if (item.isExisting && item.uploadedUrl) {
           finalImageUrls.push(item.uploadedUrl);
         } else if (item.file) {
-          let uploadedPublicUrl: string | null = null;
-
-          // Attempt Supabase Storage Upload to bucket 'product-images'
-          if (supabase) {
-            try {
-              const cleanName = item.file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
-              const filePath = `${currentUser.id}/${Date.now()}-${cleanName}`;
-
-              const { data, error } = await supabase.storage
-                .from('product-images')
-                .upload(filePath, item.file, {
-                  cacheControl: '3600',
-                  upsert: true,
-                });
-
-              if (!error && data) {
-                const { data: publicUrlData } = supabase.storage
-                  .from('product-images')
-                  .getPublicUrl(filePath);
-
-                if (publicUrlData && publicUrlData.publicUrl) {
-                  uploadedPublicUrl = publicUrlData.publicUrl;
-                }
-              } else if (error) {
-                console.warn('[Supabase Storage] Storage upload warning:', error.message);
-              }
-            } catch (storageErr) {
-              console.warn('[Supabase Storage] Storage call failed:', storageErr);
-            }
-          }
-
-          // Fail-safe Fallback to Data URL if Supabase bucket isn't set up yet or fails
-          if (!uploadedPublicUrl) {
-            uploadedPublicUrl = await fileToDataUrl(item.file);
-          }
-
-          finalImageUrls.push(uploadedPublicUrl);
+          const uploadRes = await uploadImageWithFallback(item.file, currentUser.id, 'products');
+          finalImageUrls.push(uploadRes.url);
         }
       }
 
@@ -246,7 +202,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       const catName = catObj ? catObj.name : 'Lainnya';
 
       if (productToEdit) {
-        await appStore.updateProduct(productToEdit.id, {
+        const updated = await appStore.updateProduct(productToEdit.id, {
           name: name.trim(),
           description: description.trim(),
           category,
@@ -259,13 +215,8 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           allow_delivery: allowDelivery,
           location_note: locationNote.trim(),
         });
-        const updated = appStore.getProductById(productToEdit.id);
         setIsUploading(false);
-        if (updated) {
-          onSuccess(updated);
-        } else {
-          throw new Error('Gagal memperbarui produk.');
-        }
+        onSuccess(updated);
       } else {
         const created = await appStore.addProduct({
           name: name.trim(),
@@ -356,7 +307,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
               type="text"
               required
               disabled={isUploading}
-              placeholder="Contoh: Buku , Sepatu"
+              placeholder="Contoh: Kalkulator Casio fx-991EX ClassWiz Original"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full p-2.5 bg-white border border-[#EFECE6] rounded-xl text-xs text-[#1A1818] focus:outline-none focus:border-[#B8860B] disabled:opacity-60"
@@ -586,7 +537,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                 disabled={isUploading}
                 value={locationNote}
                 onChange={(e) => setLocationNote(e.target.value)}
-                placeholder="Contoh: Lobby FTS"
+                placeholder="Contoh: Selasar Perpustakaan / Asrama Putri / Kantin FIB"
                 className="w-full p-2 bg-[#FAF6F0] border border-[#EFECE6] rounded-xl text-xs text-[#1A1818] focus:outline-none focus:border-[#B8860B] disabled:opacity-60"
               />
             </div>
